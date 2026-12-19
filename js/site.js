@@ -1,5 +1,7 @@
-// The page and form work without this file; it adds the menu's tidy closing
-// and form errors written in the page's language.
+// The page and form work without this file; it adds the menu's tidy closing,
+// form errors written in the page's language, the Information tabs, the hero
+// photo fade, and the scroll animations (none of the motion runs when the
+// visitor prefers reduced motion).
 (() => {
   const menu = document.querySelector('.menu');
   document.addEventListener('click', (event) => {
@@ -47,4 +49,102 @@
       draftNote.focus();
     }
   });
+
+  const motionOK = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+  // Header gets a soft shadow once the page scrolls.
+  const top = document.querySelector('.top');
+  const onScroll = () => top.classList.toggle('is-scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Information tabs. Without this script every panel simply shows, one under another.
+  document.querySelectorAll('[data-tabs]').forEach((box) => {
+    const list = box.querySelector('[role="tablist"]');
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    const select = (tab, focus) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) tab.focus();
+    };
+    tabs.forEach((t) => {
+      const panel = document.getElementById(t.getAttribute('aria-controls'));
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', t.id);
+      panel.tabIndex = 0;
+      t.addEventListener('click', () => select(t));
+    });
+    list.addEventListener('keydown', (event) => {
+      const i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      const next = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      select(tabs[(next + tabs.length) % tabs.length], true);
+    });
+    list.hidden = false;
+    box.classList.add('tabs-on');
+    select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0]);
+  });
+
+  // Hero photos fade from one to the next every 5 seconds, with a pause button.
+  // Not started when the visitor prefers reduced motion.
+  const slides = [...document.querySelectorAll('[data-slides] .slide')];
+  const pause = document.querySelector('.slides__pause');
+  if (motionOK && slides.length > 1 && pause) {
+    let current = 0;
+    let timer = 0;
+    const show = () => {
+      slides[current].classList.remove('is-active');
+      current = (current + 1) % slides.length;
+      slides[current].classList.add('is-active');
+    };
+    const play = () => { clearInterval(timer); timer = setInterval(show, 5000); };
+    const stopped = () => pause.getAttribute('aria-pressed') === 'true';
+    pause.hidden = false;
+    pause.addEventListener('click', () => {
+      pause.setAttribute('aria-pressed', String(!stopped()));
+      if (stopped()) clearInterval(timer); else play();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearInterval(timer); else if (!stopped()) play();
+    });
+    play();
+  }
+
+  // Gentle fade-and-rise as sections scroll into view. Content is only hidden
+  // after this script has run, and anything already on screen shows at once.
+  if (motionOK && 'IntersectionObserver' in window) {
+    document.querySelectorAll('[data-stagger]').forEach((group) => {
+      [...group.children].forEach((child, i) => {
+        if (child.classList.contains('deco')) return;
+        child.setAttribute('data-reveal', group.dataset.stagger || '');
+        child.style.setProperty('--d', i);
+      });
+    });
+    const items = [...document.querySelectorAll('[data-reveal]')];
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-in');
+        io.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    items.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < innerHeight && r.bottom > 0) el.classList.add('is-in');
+      else io.observe(el);
+    });
+    document.documentElement.classList.add('reveal-on');
+    // A jump link (menu, skip link) shows its whole section straight away.
+    window.addEventListener('hashchange', () => {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target) target.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-in'));
+    });
+    window.addEventListener('beforeprint', () => items.forEach((el) => el.classList.add('is-in')));
+  }
 })();
