@@ -27,7 +27,8 @@
     const value = el.value.trim();
     let message = '';
     if (!value && !el.validity.badInput) message = el.dataset.error;
-    else if (el.type === 'email' && !el.validity.valid) message = el.dataset.invalid;
+    // The browser accepts name@host; we also ask for a dot in the part after @ (name@example.com).
+    else if (el.type === 'email' && (!el.validity.valid || !/@[^@\s]+\.[^@\s.]+$/.test(value))) message = el.dataset.invalid;
     // NFKC turns full-width digits into normal ones, so both are accepted.
     else if (el.type === 'tel' && value.normalize('NFKC').replace(/\D/g, '').length < 10) message = el.dataset.invalid;
     document.getElementById(el.id + '-error').textContent = message;
@@ -58,26 +59,25 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  // Information tabs. Without this script every panel simply shows, one under another.
+  // Information tabs, from 700px wide. On phones (and without this script)
+  // every panel simply shows, one under another.
+  const wideEnough = matchMedia('(min-width: 700px)');
   document.querySelectorAll('[data-tabs]').forEach((box) => {
     const list = box.querySelector('[role="tablist"]');
     const tabs = [...list.querySelectorAll('[role="tab"]')];
+    const panelOf = (t) => document.getElementById(t.getAttribute('aria-controls'));
+    let current = tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0];
     const select = (tab, focus) => {
+      current = tab;
       tabs.forEach((t) => {
         const on = t === tab;
         t.setAttribute('aria-selected', String(on));
         t.tabIndex = on ? 0 : -1;
-        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+        panelOf(t).hidden = !on;
       });
       if (focus) tab.focus();
     };
-    tabs.forEach((t) => {
-      const panel = document.getElementById(t.getAttribute('aria-controls'));
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-labelledby', t.id);
-      panel.tabIndex = 0;
-      t.addEventListener('click', () => select(t));
-    });
+    tabs.forEach((t) => t.addEventListener('click', () => select(t)));
     list.addEventListener('keydown', (event) => {
       const i = tabs.indexOf(document.activeElement);
       if (i < 0) return;
@@ -86,9 +86,27 @@
       event.preventDefault();
       select(tabs[(next + tabs.length) % tabs.length], true);
     });
-    list.hidden = false;
-    box.classList.add('tabs-on');
-    select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0]);
+    const apply = () => {
+      const on = wideEnough.matches;
+      list.hidden = !on;
+      box.classList.toggle('tabs-on', on);
+      tabs.forEach((t) => {
+        const panel = panelOf(t);
+        if (on) {
+          panel.setAttribute('role', 'tabpanel');
+          panel.setAttribute('aria-labelledby', t.id);
+          panel.tabIndex = 0;
+        } else {
+          panel.removeAttribute('role');
+          panel.removeAttribute('aria-labelledby');
+          panel.removeAttribute('tabindex');
+          panel.hidden = false;
+        }
+      });
+      if (on) select(current);
+    };
+    wideEnough.addEventListener('change', apply);
+    apply();
   });
 
   // Hero photos fade from one to the next every 5 seconds, with a pause button.
