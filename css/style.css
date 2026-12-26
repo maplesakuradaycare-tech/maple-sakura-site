@@ -406,7 +406,7 @@ footer [aria-current="page"] { text-decoration: none; }
   :root { --sec: 96px; }
   .wave::before { height: 48px; background-size: 360px 100%; -webkit-mask-size: 360px 100%; mask-size: 360px 100%; }
   .wide { display: inline; }
-  .facts { display: flex; justify-content: center; gap: 12px; }
+  .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
   .facts > div { padding: 8px 22px 10px; }
   .facts > div:not(:last-child) dd { white-space: nowrap; }
   .iconnav { grid-template-columns: repeat(6, 1fr); }
@@ -450,7 +450,7 @@ footer [aria-current="page"] { text-decoration: none; }
   /* H1 size follows the text column, so it stays on two lines with the underline */
   .hero h1 { font-size: min(3.125rem, calc((min(1160px, 100vw - 64px) - var(--hero-media) - var(--hero-gap)) / var(--h1-em))); }
   .hero__text { text-align: left; }
-  .facts { justify-content: flex-start; flex-wrap: wrap; }
+  .facts { justify-content: flex-start; }
   .hero__cta { display: flex; flex-wrap: wrap; }
   .hero__media { width: 100%; }
   .deco--leaf { width: 70px; height: 60px; left: -30px; }
@@ -593,7 +593,7 @@ footer [aria-current="page"] { text-decoration: none; }
   .bd { display: block !important; width: 66px; left: 50.5%; top: 120px; }
   .pt { width: 20px; } .pt1 { left: 2%; top: 34%; } .pt2 { right: 2.4%; top: 21%; } .pt3 { left: 46%; top: 54%; } .pt4 { right: 38%; top: 40%; } .pt5 { display: block !important; left: 1.6%; top: 62%; rotate: -20deg; }
 }
-@media (min-width: 900px) and (max-width: 1199px) { .cl1 { display: none; } }   /* no room beside the label */
+@media (min-width: 900px) and (max-width: 1199px) { .cl1, .cl3, .bd { display: none !important; } }   /* no room beside the label */
 /* Phones: the Netlify badge fills the bottom 64px on the right, so our bar floats above it. */
 @media (max-width: 899px) {
   :root { --bar: 142px; }
@@ -666,13 +666,66 @@ footer [aria-current="page"] { text-decoration: none; }
 .services { background-image: url("../assets/icons/deco-cloud.svg"), url("../assets/icons/deco-cloud.svg"), radial-gradient(rgb(200 68 43 / .07) 2px, transparent 2.5px);
   background-repeat: no-repeat, no-repeat, repeat; background-position: calc(50% - 134px) 74px, calc(50% + 134px) 62px, 0 0; background-size: 48px auto, 40px auto, 26px 26px; }
 .look { background-image: url("../assets/icons/deco-leaves.svg"); background-repeat: no-repeat; background-position: calc(50% + 132px) 64px; background-size: 48px auto; }
-.info { background-image: url("../assets/icons/deco-bird.svg"); background-repeat: no-repeat; background-position: calc(50% - 132px) 70px; background-size: 46px auto; }
+.day { background-image: url("../assets/icons/deco-sun.svg"), url("../assets/icons/deco-flowers.svg"); background-repeat: no-repeat; background-position: calc(50% - 134px) 60px, calc(50% + 136px) 62px; background-size: 42px auto, 46px auto; }
+.info { background-image: url("../assets/icons/deco-bird.svg"), url("../assets/icons/deco-flowers.svg"); background-repeat: no-repeat; background-position: calc(50% - 132px) 70px, calc(50% + 134px) 64px; background-size: 46px auto, 44px auto; }
 .enroll { background-image: url("../assets/icons/deco-pencil.svg"), url("../assets/icons/deco-book.svg"); background-repeat: no-repeat; background-position: calc(50% - 134px) 62px, calc(50% + 134px) 66px; background-size: 38px auto, 42px auto; }
 @media (min-width: 700px) {
   .about { background-size: 190px auto; background-position: 100% 48px; }
   .services { background-position: calc(50% - 290px) 130px, calc(50% + 280px) 100px, 0 0; background-size: 120px auto, 88px auto, 26px 26px; }
   .look { background-position: calc(50% + 270px) 104px; background-size: 104px auto; }
-  .info { background-position: calc(50% - 250px) 112px; background-size: 92px auto; }
+  .day { background-position: calc(50% - 300px) 104px, calc(50% + 300px) 104px; background-size: 84px auto, 96px auto; }
+  .info { background-position: calc(50% - 250px) 112px, calc(50% + 250px) 104px; background-size: 92px auto, 92px auto; }
   .enroll { background-position: calc(50% - 290px) 104px, calc(50% + 290px) 112px; background-size: 74px auto, 88px auto; }
 }
 @media (min-width: 1200px) { .about { background-size: 300px auto; background-position: 100% 44px; } }
+/* Hero facts: the fee has its own box */
+.facts > div:nth-child(3) { border-color: #F3C39B; }
+@media (max-width: 699px) {
+  .facts > div:nth-child(n+3) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 12px; }
+}
+@media (min-width: 900px) { .hero:lang(en) .cl1 { display: none; } }   /* the English label is longer and needs the room */
+@media (max-width: 359px) {
+  .brand { font-size: .9375rem; }
+  .lang { padding: 0 8px; font-size: .875rem; }
+}
+/* Thank-you and 404 pages: the school scene along the bottom */
+.thanks { --scene: calc(max(100vw, 820px) * .2084); padding-bottom: calc(var(--scene) + 28px); background: url("../assets/icons/scene.svg") 50% 100% / max(100%, 820px) auto no-repeat; }
+/* Information boxes: a coloured top like the service cards */
+.panel { border-top: 8px solid #F2C35C; }
+#panel-fees { border-top-color: #F1A9BA; } #panel-place { border-top-color: #EF9C80; } #panel-apply { border-top-color: #7CC7BC; } #panel-snack { border-top-color: #DDB48A; }
+/* Wide screens: a child on each side of the sign-up form, in the empty margins */
+@media (min-width: 1200px) {
+  .enroll { background-image: url("../assets/icons/deco-pencil.svg"), url("../assets/icons/deco-book.svg"), url("../assets/icons/deco-girl.svg"), url("../assets/icons/deco-boy.svg");
+    background-position: calc(50% - 290px) 104px, calc(50% + 290px) 112px, calc(50% - 482px) calc(100% - 18px), calc(50% + 482px) calc(100% - 18px); background-size: 74px auto, 88px auto, 220px auto, 220px auto; }
+}
+/* ===== Final polish (designer and QA review, 27 Dec) ===== */
+/* Photos: no empty cells on tablets; the washroom is never the big one */
+@media (min-width: 700px) and (max-width: 1099px) {
+  .gallery .g-wash, .gallery .g-ball { grid-column: auto; }
+  .gallery .g-wash { order: 9; }
+}
+@media (min-width: 1100px) { .gallery .g-rug, .gallery .g-blue { order: -1; } }
+.gallery figcaption { border-radius: 18px; }
+@media (max-width: 499px) { .gallery figcaption { border-radius: 0; } }
+/* Phones: clear sky behind the headline, whole trees and bird in the scene, moon visible */
+@media (max-width: 699px) {
+  .cl1, .cl2 { display: none !important; }
+  .hero__kicker { padding: 0; background: none; }
+  .scene { height: min(190px, 44vw); }
+}
+@media (max-width: 499px) { .contact { background-size: 600px auto; background-position: 100% 0; } }
+@media (max-width: 389px) { .iconnav a:lang(ja) { font-size: clamp(.75rem, 3.6vw, .875rem); } }
+/* Petals that ended up half hidden */
+.pt4 { display: none !important; }
+@media (min-width: 900px) { .pt3 { display: none !important; } }
+/* Tablets: the four "day" tiles in one row */
+@media (min-width: 700px) and (max-width: 899px) {
+  .day ul { grid-template-columns: repeat(4, 1fr); gap: 30px; }
+  .day li:nth-child(n):not(:last-child)::after { left: auto; bottom: auto; right: -29px; top: calc(50% - 14px); }
+}
+/* Japanese: no breaks inside words in short texts */
+:lang(ja) :is(.card p, main:not(.thanks) .note, .hint, .panel p, form p, .thanks p:not(.note)) { word-break: auto-phrase; }
+form p a, .panel [lang="ja"] { display: inline-block; }
+footer p { text-wrap: balance; }
+.plain .top__tel { margin-left: auto; }
+.nf-en { font-family: var(--body); }
