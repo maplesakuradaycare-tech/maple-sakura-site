@@ -661,3 +661,18 @@ footer [aria-current="page"] { text-decoration: none; }
   footer { padding-bottom: calc(24px + var(--bar) + env(safe-area-inset-bottom)); }
   @supports selector(:has(*)) { footer:not(:has(+ .bar)) { padding-bottom: 84px; } }   /* pages without the bar: room for the badge only */
 }
+/* One small, still drawing beside each section title (background only, never behind text) */
+.about { background-image: url("../assets/icons/deco-branch.svg"); background-repeat: no-repeat; background-position: 100% 40px; background-size: 80px auto; }
+.services { background-image: url("../assets/icons/deco-cloud.svg"), url("../assets/icons/deco-cloud.svg"), radial-gradient(rgb(200 68 43 / .07) 2px, transparent 2.5px);
+  background-repeat: no-repeat, no-repeat, repeat; background-position: calc(50% - 134px) 74px, calc(50% + 134px) 62px, 0 0; background-size: 48px auto, 40px auto, 26px 26px; }
+.look { background-image: url("../assets/icons/deco-leaves.svg"); background-repeat: no-repeat; background-position: calc(50% + 132px) 64px; background-size: 48px auto; }
+.info { background-image: url("../assets/icons/deco-bird.svg"); background-repeat: no-repeat; background-position: calc(50% - 132px) 70px; background-size: 46px auto; }
+.enroll { background-image: url("../assets/icons/deco-pencil.svg"), url("../assets/icons/deco-book.svg"); background-repeat: no-repeat; background-position: calc(50% - 134px) 62px, calc(50% + 134px) 66px; background-size: 38px auto, 42px auto; }
+@media (min-width: 700px) {
+  .about { background-size: 190px auto; background-position: 100% 48px; }
+  .services { background-position: calc(50% - 290px) 130px, calc(50% + 280px) 100px, 0 0; background-size: 120px auto, 88px auto, 26px 26px; }
+  .look { background-position: calc(50% + 270px) 104px; background-size: 104px auto; }
+  .info { background-position: calc(50% - 250px) 112px; background-size: 92px auto; }
+  .enroll { background-position: calc(50% - 290px) 104px, calc(50% + 290px) 112px; background-size: 74px auto, 88px auto; }
+}
+@media (min-width: 1200px) { .about { background-size: 300px auto; background-position: 100% 44px; } }
